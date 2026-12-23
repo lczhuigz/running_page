@@ -10,6 +10,7 @@ import type { Activity } from '../types';
 import { hasRoute, routeForActivity } from '../core/routeFallback';
 import { MAPBOX_TOKEN, MAPTILER_TOKEN, MAP_PROVIDER, MAP_STYLE_LIGHT, MAP_STYLE_DARK } from '../config';
 import { useLocale } from '../hooks/useLocale';
+import { useActivityPolylines } from '../hooks/useActivities';
 import './RouteMap.css';
 
 export interface RouteMapProps {
@@ -40,6 +41,9 @@ export function RouteMapCanvas({
   onClearSelection,
 }: RouteMapProps) {
   const { locale } = useLocale();
+  // Route polylines are lazily fetched by the data layer; re-render (and
+  // rebuild the route features) once they are attached to the activities.
+  const { ready: polylinesReady } = useActivityPolylines();
   const zh = locale === 'zh';
   const panelRef = useRef<HTMLElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -174,7 +178,7 @@ export function RouteMapCanvas({
         return [];
       }
     });
-  }, [activities, selectedActivity, displayActivity]);
+  }, [activities, selectedActivity, displayActivity, polylinesReady]);
 
   const routeBounds = useMemo(() => {
     const bounds = new (provider === 'maptiler' ? MapTilerBounds : mapboxgl.LngLatBounds)();

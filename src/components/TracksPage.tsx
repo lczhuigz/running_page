@@ -7,6 +7,7 @@ import {
   formatDistance,
   parseMovingTime,
   formatPace,
+  useActivityPolylines,
 } from '../hooks/useActivities';
 import { useLocale } from '../hooks/useLocale';
 import { RouteMap } from './RouteMap';
@@ -112,6 +113,9 @@ export function TracksPage({
   onSelectActivity,
 }: TracksPageProps) {
   const { locale } = useLocale();
+  // Route polylines are loaded lazily by the data layer; subscribe so this
+  // view re-renders and recomputes its track list once they arrive.
+  const { ready: polylinesReady } = useActivityPolylines();
   const allYears = getAvailableYears(activities);
   const [selectedYear, setSelectedYear] = useState<number | null>(null);
   const [sportFilter, setSportFilter] = useState<SportType | null>(null);
@@ -592,7 +596,7 @@ export function TracksPage({
               </div>
             </div>
 
-            {clustering ? (
+            {clustering || !polylinesReady ? (
               <div className="flex flex-wrap gap-1">
                 {Array.from({ length: 40 }).map((_, i) => (
                   <div

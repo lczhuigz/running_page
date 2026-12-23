@@ -1,6 +1,10 @@
 import { useState, useMemo } from 'react';
 import type { Activity, SportFilter } from '../types';
-import { formatDuration, formatPace } from '../hooks/useActivities';
+import {
+  formatDuration,
+  formatPace,
+  parseMovingTime,
+} from '../hooks/useActivities';
 import { useLocale } from '../hooks/useLocale';
 
 interface ActivityLogProps {
@@ -229,7 +233,7 @@ export function ActivityLog({
                   </span>
                 </td>
                 <td className="py-4 text-[var(--color-muted)]">
-                  {formatDuration(a.moving_time)}
+                  {formatDuration(parseMovingTime(a.moving_time))}
                 </td>
                 <td className="py-4 text-[var(--color-muted)]">
                   {formatPace(a.average_speed)}

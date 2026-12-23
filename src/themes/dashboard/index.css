@@ -39,3 +39,41 @@ body {
     background-color 0.3s,
     color 0.3s;
 }
+
+/* Activity heatmap grid cells size themselves from the --hm-cell CSS variable. */
+@keyframes heatmapFadeSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes heatmapExpandDown {
+  from {
+    opacity: 0;
+    transform: scaleY(0.92) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1) translateY(0);
+  }
+}
+.dashboard .heatmap-all-years {
+  transform-origin: top center;
+  animation: heatmapExpandDown 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.dashboard .heatmap-year-row {
+  animation: heatmapFadeSlideIn 0.32s ease-out both;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px;
+}
+.dashboard .exporting .heatmap-year-row {
+  content-visibility: visible;
+}
+.dashboard .heatmap-day {
+  width: var(--hm-cell, 12px);
+  height: var(--hm-cell, 12px);
+}

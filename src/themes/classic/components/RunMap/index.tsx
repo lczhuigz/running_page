@@ -47,6 +47,14 @@ import './mapbox.css';
 import LightsControl from './LightsControl';
 import { useMapTheme, useThemeChangeCounter } from '../../hooks/useTheme';
 
+// Expose geometry helpers through the same lazy boundary as the map engine.
+export {
+  geoJsonForRuns,
+  getBoundsForGeoData,
+  groupRunsByCityAnchor,
+  overviewClustersForGeoData,
+} from '../../utils/geoUtils';
+
 const KEEP_WHEN_LIGHTS_OFF = ['runs2', 'runs2-indoor', 'animated-run'];
 
 interface IRunMapProps {
@@ -95,7 +103,6 @@ const RunMap = ({
     () => getMapStyle(MAP_TILE_VENDOR, currentMapTheme, MAP_TILE_ACCESS_TOKEN),
     [currentMapTheme]
   );
-
   // Mapbox GL JS requires a token even when using other vendors
   // Always use the MAPBOX_TOKEN from const.ts (user may have set their own token)
   const mapboxAccessToken = MAPBOX_TOKEN;

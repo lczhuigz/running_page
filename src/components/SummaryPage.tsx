@@ -26,6 +26,7 @@ const SPORT_LABELS: Record<string, { zh: string; en: string }> = {
   Workout: { zh: '训练', en: 'Workout' },
   Ride: { zh: '骑行', en: 'Ride' },
   Hike: { zh: '徒步', en: 'Hike' },
+  Hiking: { zh: '徒步', en: 'Hike' },
 };
 
 function sportLabel(type: string, zh: boolean): string {

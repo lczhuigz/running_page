@@ -5,6 +5,7 @@ import {
   convertMovingTime2Sec,
   Activity,
   RunIds,
+  isCyclingActivity,
 } from '../../utils/utils';
 import { SHOW_ELEVATION_GAIN } from '../../utils/const';
 import { DIST_UNIT } from '../../utils/utils';
@@ -34,6 +35,15 @@ const RunTable = ({
   setRunIndex,
 }: IRunTableProperties) => {
   const [sortState, setSortState] = useState<SortState | null>(null);
+  const hasCycling = runs.some(isCyclingActivity);
+  const hasPace = runs.some(
+    (run) => !isCyclingActivity(run) && run.average_speed > 0
+  );
+  const paceSpeedLabel = hasCycling
+    ? hasPace
+      ? 'Pace / Speed'
+      : 'Speed'
+    : 'Pace';
 
   const sortKeys = useMemo(() => {
     const keys = [DIST_UNIT, 'Elev', 'Pace', 'BPM', 'Time', 'Date'];
@@ -119,7 +129,7 @@ const RunTable = ({
                 className={styles.sortableHeader}
                 onClick={() => handleClick(k)}
               >
-                {k}
+                {k === 'Pace' ? paceSpeedLabel : k}
               </th>
             ))}
           </tr>

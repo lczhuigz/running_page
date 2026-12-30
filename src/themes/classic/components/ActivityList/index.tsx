@@ -15,7 +15,7 @@ import { ACTIVITY_TOTAL, LOADING_TEXT } from '../../utils/const';
 import { totalStat, yearSummaryStats } from '@assets/index';
 import { loadSvgComponent } from '../../utils/svgUtils';
 import { SHOW_ELEVATION_GAIN, HOME_PAGE_TITLE } from '../../utils/const';
-import { DIST_UNIT, M_TO_DIST } from '../../utils/utils';
+import { DIST_UNIT, M_TO_DIST, isCyclingActivity } from '../../utils/utils';
 import type { Activity } from '../../utils/utils';
 import {
   civilToEpochDay,
@@ -147,6 +147,7 @@ interface ActivityCardProps {
   dailyDistances: number[];
   interval: string;
   activities?: Activity[]; // Add activities for day interval
+  usesSpeed?: boolean;
 }
 
 interface ActivityGroups {
@@ -239,6 +240,11 @@ const formatPace = (speed: number): string => {
   return `${minutes}:${seconds < 10 ? '0' : ''}${seconds} min/${DIST_UNIT}`;
 };
 
+const formatSpeed = (speed: number): string => {
+  const value = Number.isFinite(speed) && speed > 0 ? speed : 0;
+  return `${value.toFixed(1)} ${DIST_UNIT}/h`;
+};
+
 const generateLabels = (interval: string, period: string): number[] => {
   if (interval === 'month') {
     const year = Number(period.slice(0, 4));
@@ -266,7 +272,7 @@ const matchesSportType = (activity: Activity, sportTypeArg: string) => {
     return activity.type === 'walking' || activity.type === 'Walk';
   }
   if (sportTypeArg === 'cycling') {
-    return activity.type === 'cycling' || activity.type === 'Ride';
+    return isCyclingActivity(activity);
   }
   return activity.type === sportTypeArg;
 };
@@ -626,10 +632,17 @@ const ActivityCardInner: React.FC<ActivityCardProps> = ({
   dailyDistances,
   interval,
   activities = [],
+  usesSpeed = false,
 }) => {
   const [isFlipped, setIsFlipped] = useState(false);
   const showChart = ['month', 'week', 'year'].includes(interval);
   const flippable = interval === 'day' && activities.length > 0;
+  const averageMetricTitle = usesSpeed
+    ? ACTIVITY_TOTAL.AVERAGE_SPEED_TITLE
+    : ACTIVITY_TOTAL.AVERAGE_PACE_TITLE;
+  const maxMetricTitle = usesSpeed
+    ? ACTIVITY_TOTAL.MAX_SPEED_TITLE
+    : ACTIVITY_TOTAL.MAX_PACE_TITLE;
 
   const handleCardClick = useCallback(() => {
     if (flippable) {
@@ -702,8 +715,10 @@ const ActivityCardInner: React.FC<ActivityCardProps> = ({
                 </p>
               )}
             <p>
-              <strong>{ACTIVITY_TOTAL.AVERAGE_SPEED_TITLE}:</strong>{' '}
-              {formatPace(summary.averageSpeed)}
+              <strong>{averageMetricTitle}:</strong>{' '}
+              {usesSpeed
+                ? formatSpeed(summary.averageSpeed)
+                : formatPace(summary.averageSpeed)}
             </p>
             <p>
               <strong>{ACTIVITY_TOTAL.TOTAL_TIME_TITLE}:</strong>{' '}
@@ -726,8 +741,10 @@ const ActivityCardInner: React.FC<ActivityCardProps> = ({
                   {summary.maxDistance.toFixed(2)} {DIST_UNIT}
                 </p>
                 <p>
-                  <strong>{ACTIVITY_TOTAL.MAX_SPEED_TITLE}:</strong>{' '}
-                  {formatPace(summary.maxSpeed)}
+                  <strong>{maxMetricTitle}:</strong>{' '}
+                  {usesSpeed
+                    ? formatSpeed(summary.maxSpeed)
+                    : formatPace(summary.maxSpeed)}
                 </p>
                 <p>
                   <strong>{ACTIVITY_TOTAL.AVERAGE_DISTANCE_TITLE}:</strong>{' '}
@@ -775,6 +792,7 @@ const activityCardAreEqual = (
 ) => {
   if (prev.period !== next.period) return false;
   if (prev.interval !== next.interval) return false;
+  if (prev.usesSpeed !== next.usesSpeed) return false;
   const s1 = prev.summary;
   const s2 = next.summary;
   if (
@@ -890,6 +908,10 @@ const ActivityList: React.FC = () => {
     () => getPeriodSummaries(activityData, interval, sportType),
     [activityData, interval, sportType]
   );
+  const usesSpeed =
+    sportType === 'all' ||
+    sportType === 'cycling' ||
+    isCyclingActivity(sportType);
 
   const {
     itemsPerRow,
@@ -1139,6 +1161,7 @@ const ActivityList: React.FC = () => {
                             summary={toDisplaySummary(cardData.summary)}
                             dailyDistances={cardData.summary.dailyDistances}
                             interval={interval}
+                            usesSpeed={usesSpeed}
                             activities={
                               interval === 'day'
                                 ? cardData.summary.activities

@@ -88,8 +88,10 @@ const ALL_TITLE = IS_CHINESE ? '所有' : 'All';
 const ACTIVITY_COUNT_TITLE = IS_CHINESE ? '活动次数' : 'Activity Count';
 const MAX_DISTANCE_TITLE = IS_CHINESE ? '最远距离' : 'Max Distance';
 const MAX_SPEED_TITLE = IS_CHINESE ? '最快速度' : 'Max Speed';
+const MAX_PACE_TITLE = IS_CHINESE ? '最快配速' : 'Max Pace';
 const TOTAL_TIME_TITLE = IS_CHINESE ? '总时间' : 'Total Time';
 const AVERAGE_SPEED_TITLE = IS_CHINESE ? '平均速度' : 'Average Speed';
+const AVERAGE_PACE_TITLE = IS_CHINESE ? '平均配速' : 'Average Pace';
 const TOTAL_DISTANCE_TITLE = IS_CHINESE ? '总距离' : 'Total Distance';
 const AVERAGE_DISTANCE_TITLE = IS_CHINESE ? '平均距离' : 'Average Distance';
 const TOTAL_ELEVATION_GAIN_TITLE = IS_CHINESE
@@ -132,8 +134,10 @@ const ACTIVITY_TOTAL = {
   ACTIVITY_COUNT_TITLE,
   MAX_DISTANCE_TITLE,
   MAX_SPEED_TITLE,
+  MAX_PACE_TITLE,
   TOTAL_TIME_TITLE,
   AVERAGE_SPEED_TITLE,
+  AVERAGE_PACE_TITLE,
   TOTAL_DISTANCE_TITLE,
   AVERAGE_DISTANCE_TITLE,
   TOTAL_ELEVATION_GAIN_TITLE,

@@ -2,7 +2,11 @@ import type { KeyboardEvent } from 'react';
 import Stat from '../Stat';
 import useActivities from '../../hooks/useActivities';
 import type { Activity } from '../../utils/utils';
-import { formatPace } from '../../utils/utils';
+import {
+  formatPace,
+  formatSpeed,
+  isCyclingActivity,
+} from '../../utils/utils';
 import { SHOW_ELEVATION_GAIN } from '../../utils/const';
 import { DIST_UNIT, M_TO_DIST, M_TO_ELEV } from '../../utils/utils';
 
@@ -13,13 +17,16 @@ interface YearStatAccumulator {
   streak: number;
   totalDistance: number;
   totalElevationGain: number;
-  totalMetersForPace: number;
-  totalSecondsForPace: number;
+  paceMeters: number;
+  paceSeconds: number;
+  speedMeters: number;
+  speedSeconds: number;
 }
 
 interface YearStatSummary {
   averageHeartRate: string;
   averagePace: string;
+  averageSpeed: string;
   hasHeartRate: boolean;
   runCount: number;
   streak: number;
@@ -34,8 +41,10 @@ const createAccumulator = (): YearStatAccumulator => ({
   streak: 0,
   totalDistance: 0,
   totalElevationGain: 0,
-  totalMetersForPace: 0,
-  totalSecondsForPace: 0,
+  paceMeters: 0,
+  paceSeconds: 0,
+  speedMeters: 0,
+  speedSeconds: 0,
 });
 
 const addRunToAccumulator = (
@@ -47,8 +56,15 @@ const addRunToAccumulator = (
   accumulator.totalElevationGain += run.elevation_gain || 0;
 
   if (run.average_speed) {
-    accumulator.totalMetersForPace += run.distance || 0;
-    accumulator.totalSecondsForPace += (run.distance || 0) / run.average_speed;
+    const distance = run.distance || 0;
+    const seconds = distance / run.average_speed;
+    if (isCyclingActivity(run)) {
+      accumulator.speedMeters += distance;
+      accumulator.speedSeconds += seconds;
+    } else {
+      accumulator.paceMeters += distance;
+      accumulator.paceSeconds += seconds;
+    }
   }
 
   if (run.average_heartrate) {
@@ -71,9 +87,14 @@ const finalizeYearStat = (
     averageHeartRate: (
       accumulator.averageHeartRateTotal / heartRateCount
     ).toFixed(0),
-    averagePace: formatPace(
-      accumulator.totalMetersForPace / accumulator.totalSecondsForPace
-    ),
+    averagePace:
+      accumulator.paceSeconds > 0
+        ? formatPace(accumulator.paceMeters / accumulator.paceSeconds)
+        : '',
+    averageSpeed:
+      accumulator.speedSeconds > 0
+        ? formatSpeed(accumulator.speedMeters / accumulator.speedSeconds)
+        : '',
     hasHeartRate: accumulator.averageHeartRateTotal !== 0,
     runCount: accumulator.runCount,
     streak: accumulator.streak,
@@ -149,7 +170,15 @@ const YearStat = ({
             description=" Elevation Gain"
           />
         )}
-        <Stat value={summary.averagePace} description=" Avg Pace" />
+        {summary.averagePace && (
+          <Stat value={summary.averagePace} description=" Avg Pace" />
+        )}
+        {summary.averageSpeed && (
+          <Stat
+            value={summary.averageSpeed}
+            description={` Avg Speed (${DIST_UNIT}/h)`}
+          />
+        )}
         <Stat value={`${summary.streak} day`} description=" Streak" />
         {summary.hasHeartRate && (
           <Stat

@@ -12,8 +12,16 @@ import {
   Legend,
 } from 'recharts';
 import { useThemeChangeCounter } from '@/themes/classic/hooks/useTheme';
-import { TREND_CHART_LABELS } from '@/themes/classic/utils/const';
-import { M_TO_DIST } from '@/themes/classic/utils/utils';
+import {
+  IS_CHINESE,
+  TREND_CHART_LABELS,
+} from '@/themes/classic/utils/const';
+import {
+  DIST_UNIT,
+  isCyclingActivity,
+  M_TO_DIST,
+  speedInUnitPerHour,
+} from '@/themes/classic/utils/utils';
 import type { Activity } from '@/themes/classic/utils/utils';
 import styles from './style.module.css';
 
@@ -27,6 +35,12 @@ const TrendChart = ({ runs }: TrendChartProps) => {
   const [showPace, setShowPace] = useState(true);
   const [showHeartRate, setShowHeartRate] = useState(true);
   const [showElevation, setShowElevation] = useState(true);
+  const usesSpeed = runs.some(isCyclingActivity);
+  const metricLabel = usesSpeed
+    ? IS_CHINESE
+      ? `速度 (${DIST_UNIT}/h)`
+      : `Speed (${DIST_UNIT}/h)`
+    : TREND_CHART_LABELS.PACE;
 
   const monthlyData = useMemo(() => {
     void themeChangeCounter;
@@ -84,6 +98,12 @@ const TrendChart = ({ runs }: TrendChartProps) => {
                   100
               ) / 100
             : null,
+        avgSpeed:
+          data.speedCount > 0
+            ? Math.round(
+                speedInUnitPerHour(data.totalSpeed / data.speedCount) * 100
+              ) / 100
+            : null,
         avgHeartRate:
           data.heartRateCount > 0
             ? Math.round(data.totalHeartRate / data.heartRateCount)
@@ -127,8 +147,6 @@ const TrendChart = ({ runs }: TrendChartProps) => {
     );
   }
 
-  const hasAnyData = showDistance || showPace || showHeartRate || showElevation;
-
   return (
     <div className={styles.container}>
       <div className={styles.toggles}>
@@ -161,7 +179,7 @@ const TrendChart = ({ runs }: TrendChartProps) => {
           }
           onClick={() => setShowPace(!showPace)}
         >
-          {TREND_CHART_LABELS.PACE}
+          {metricLabel}
         </button>
         <button
           className={`${styles.toggle} ${showHeartRate ? styles.toggleActive : ''}`}
@@ -300,9 +318,9 @@ const TrendChart = ({ runs }: TrendChartProps) => {
               <Line
                 yAxisId="right"
                 type="monotone"
-                dataKey="avgPace"
+                dataKey={usesSpeed ? 'avgSpeed' : 'avgPace'}
                 stroke={chartColors.pace}
-                name={TREND_CHART_LABELS.PACE}
+                name={metricLabel}
                 strokeWidth={2.5}
                 dot={false}
                 connectNulls

@@ -1,5 +1,7 @@
 import {
   formatPace,
+  formatSpeed,
+  isCyclingActivity,
   titleForRun,
   formatRunTime,
   getActivitySport,
@@ -7,7 +9,7 @@ import {
   RunIds,
 } from '../../utils/utils';
 import { SHOW_ELEVATION_GAIN } from '../../utils/const';
-import { M_TO_DIST, M_TO_ELEV } from '../../utils/utils';
+import { DIST_UNIT, M_TO_DIST, M_TO_ELEV } from '../../utils/utils';
 import styles from './style.module.css';
 
 interface IRunRowProperties {
@@ -40,7 +42,11 @@ const RunRow = ({
   setRunIndex,
 }: IRunRowProperties) => {
   const distance = (run.distance / M_TO_DIST).toFixed(2);
-  const paceParts = run.average_speed ? formatPace(run.average_speed) : null;
+  const metricParts = run.average_speed
+    ? isCyclingActivity(run)
+      ? `${formatSpeed(run.average_speed)} ${DIST_UNIT}/h`
+      : formatPace(run.average_speed)
+    : null;
   const heartRate = run.average_heartrate;
   const runTime = formatRunTime(run.moving_time);
   const handleClick = () => {
@@ -67,7 +73,7 @@ const RunRow = ({
       {SHOW_ELEVATION_GAIN && (
         <td>{((run.elevation_gain ?? 0) * M_TO_ELEV).toFixed(1)}</td>
       )}
-      {paceParts && <td>{paceParts}</td>}
+      {metricParts && <td>{metricParts}</td>}
       <td>{heartRate && heartRate.toFixed(0)}</td>
       <td>{runTime}</td>
       <td className={styles.runDate}>{run.start_date_local}</td>

@@ -1,6 +1,11 @@
 import { chinaCities } from '../static/city';
 import { parseMovingTime } from '@core/activityIndex';
 import {
+  formatSpeed as formatSpeedCore,
+  isCyclingActivity,
+  speedInUnitPerHour as speedInUnitPerHourCore,
+} from '@core/sport';
+import {
   MUNICIPALITY_CITIES_ARR,
   RUN_TITLES,
   ACTIVITY_TYPES,
@@ -51,6 +56,11 @@ const formatPace = (d: number): string => {
   const seconds = Math.floor((pace - minutes) * 60.0);
   return `${minutes}'${seconds.toFixed(0).toString().padStart(2, '0')}"`;
 };
+
+const formatSpeed = (d: number): string => formatSpeedCore(d, M_TO_DIST);
+
+const speedInUnitPerHour = (d: number): number =>
+  speedInUnitPerHourCore(d, M_TO_DIST);
 
 const convertMovingTime2Sec = (moving_time: string): number =>
   parseMovingTime(moving_time);
@@ -342,6 +352,9 @@ const sortDateFuncReverse = (a: Activity, b: Activity) => sortDateFunc(b, a);
 export {
   titleForShow,
   formatPace,
+  formatSpeed,
+  speedInUnitPerHour,
+  isCyclingActivity,
   scrollToMap,
   locationForRun,
   intComma,

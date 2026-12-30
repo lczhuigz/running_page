@@ -5,6 +5,7 @@ import {
   formatPace,
   parseMovingTime,
 } from '../hooks/useActivities';
+import { formatSpeed, isCyclingActivity } from '../core/sport';
 import { useLocale } from '../hooks/useLocale';
 
 interface ActivityLogProps {
@@ -81,6 +82,16 @@ export function ActivityLog({
 
   const totalPages = Math.ceil(sorted.length / PAGE_SIZE);
   const pageData = sorted.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
+  const hasCycling = sorted.some(isCyclingActivity);
+  const hasPace = sorted.some(
+    (activity) => !isCyclingActivity(activity) && activity.average_speed > 0
+  );
+  const metricLabel =
+    hasCycling && hasPace
+      ? `${t('pace')} / ${t('speed')}`
+      : hasCycling
+        ? t('speed')
+        : t('pace');
 
   return (
     <div
@@ -175,7 +186,7 @@ export function ActivityLog({
               <th className="pb-3 font-medium">{t('name')}</th>
               <th className="pb-3 font-medium">{t('distance')}</th>
               <th className="pb-3 font-medium">{t('duration')}</th>
-              <th className="pb-3 font-medium">{t('pace')}</th>
+              <th className="pb-3 font-medium">{metricLabel}</th>
               <th className="pb-3 font-medium">{t('hr')}</th>
               <th className="pb-3 font-medium">{t('elevation')}</th>
             </tr>
@@ -236,7 +247,11 @@ export function ActivityLog({
                   {formatDuration(parseMovingTime(a.moving_time))}
                 </td>
                 <td className="py-4 text-[var(--color-muted)]">
-                  {formatPace(a.average_speed)}
+                  {isCyclingActivity(a)
+                    ? a.average_speed > 0
+                      ? `${formatSpeed(a.average_speed)} km/h`
+                      : '-'
+                    : formatPace(a.average_speed)}
                 </td>
                 <td className="py-4 text-[var(--color-muted)]">
                   {a.average_heartrate ? Math.round(a.average_heartrate) : '--'}

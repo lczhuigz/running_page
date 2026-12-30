@@ -2,6 +2,7 @@ import { memo, useMemo, useState } from 'react';
 import type { Activity } from '../types';
 import { useLocale } from '../hooks/useLocale';
 import { formatPace } from '../hooks/useActivities';
+import { formatSpeed, isCyclingActivity } from '../core/sport';
 import { getActivityIndex } from '../core/activityIndex';
 import { SimpleBarChart } from './SimpleBarChart';
 import {
@@ -53,6 +54,10 @@ const SummaryCard = memo(function SummaryCard({
     () => chart.map((d) => ({ label: d.label, value: d.km })),
     [chart]
   );
+  const usesSpeed = useMemo(
+    () => activities.some(isCyclingActivity),
+    [activities]
+  );
 
   const metrics = [
     [zh ? '活动次数' : 'Activities', String(stats.count)],
@@ -61,8 +66,18 @@ const SummaryCard = memo(function SummaryCard({
       `${Math.floor(stats.seconds / 3600)}h ${Math.floor((stats.seconds % 3600) / 60)}m`,
     ],
     [
-      zh ? '平均配速' : 'Average pace',
-      stats.speed > 0 ? `${formatPace(stats.speed)} /km` : '—',
+      usesSpeed
+        ? zh
+          ? '平均速度'
+          : 'Average speed'
+        : zh
+          ? '平均配速'
+          : 'Average pace',
+      stats.speed > 0
+        ? usesSpeed
+          ? `${formatSpeed(stats.speed)} km/h`
+          : `${formatPace(stats.speed)} /km`
+        : '—',
     ],
     [
       zh ? '平均心率' : 'Average heart rate',
@@ -73,8 +88,18 @@ const SummaryCard = memo(function SummaryCard({
       `${number(stats.maxDistance / 1000)} km`,
     ],
     [
-      zh ? '最快配速' : 'Fastest pace',
-      stats.maxSpeed > 0 ? `${formatPace(stats.maxSpeed)} /km` : '—',
+      usesSpeed
+        ? zh
+          ? '最快速度'
+          : 'Fastest speed'
+        : zh
+          ? '最快配速'
+          : 'Fastest pace',
+      stats.maxSpeed > 0
+        ? usesSpeed
+          ? `${formatSpeed(stats.maxSpeed)} km/h`
+          : `${formatPace(stats.maxSpeed)} /km`
+        : '—',
     ],
     [
       zh ? '平均距离' : 'Average distance',

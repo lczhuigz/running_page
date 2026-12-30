@@ -9,6 +9,7 @@ import {
   formatPace,
   useActivityPolylines,
 } from '../hooks/useActivities';
+import { formatSpeed, isCyclingActivity } from '../core/sport';
 import { useLocale } from '../hooks/useLocale';
 import { RouteMap } from './RouteMap';
 
@@ -166,6 +167,9 @@ export function TracksPage({
     runs.length > 0
       ? runs.reduce((s, a) => s + a.average_speed, 0) / runs.length
       : 0;
+  const selectedIsCycling = selectedActivity
+    ? isCyclingActivity(selectedActivity)
+    : false;
 
   // Cluster tracks — defer heavy work
   type Cluster = { representative: Activity; count: number; color: string };
@@ -405,12 +409,20 @@ export function TracksPage({
                 {selectedActivity.average_speed > 0 && (
                   <div>
                     <p className="text-[9px] tracking-wider text-[var(--color-muted)] uppercase">
-                      {locale === 'zh' ? '配速' : 'Pace'}
+                      {selectedIsCycling
+                        ? locale === 'zh'
+                          ? '速度'
+                          : 'Speed'
+                        : locale === 'zh'
+                          ? '配速'
+                          : 'Pace'}
                     </p>
                     <p className="font-mono text-base leading-tight font-bold">
-                      {formatPace(selectedActivity.average_speed)}{' '}
+                      {selectedIsCycling
+                        ? formatSpeed(selectedActivity.average_speed)
+                        : formatPace(selectedActivity.average_speed)}{' '}
                       <span className="text-[10px] font-normal text-[var(--color-muted)]">
-                        /km
+                        {selectedIsCycling ? 'km/h' : '/km'}
                       </span>
                     </p>
                   </div>
